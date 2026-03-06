@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Pagamento</title>
+
+<style>
+body{
+font-family:Arial;
+background:#ffd6eb;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+text-align:center;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:40px;
+border-radius:20px;
+width:380px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+color:#ff1493;
+}
+
+.qrcode{
+width:200px;
+height:200px;
+margin:20px 0;
+border-radius:10px;
+}
+
+.pix{
+background:#ffe6f2;
+padding:10px;
+border-radius:10px;
+font-weight:bold;
+word-break:break-word;
+margin-bottom:10px;
+}
+
+#tempo{
+font-size:20px;
+color:#ff1493;
+margin-top:15px;
+font-weight:bold;
+}
+
+.resumo{
+background:#fff0f7;
+padding:12px;
+border-radius:12px;
+margin:15px 0;
+}
+
+button{
+background:#ff1493;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+margin-top:10px;
+font-size:16px;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+#mensagem{
+margin-top:10px;
+color:#ff1493;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Pagar Pedido</h1>
+
+<p>Você tem <b>15 minutos</b> para realizar o pagamento.</p>
+
+<div class="resumo">
+<p><b>Produto:</b> <span id="produto">---</span></p>
+<p><b>Valor do pedido:</b> R$ <span id="valor">0,00</span></p>
+</div>
+
+<img id="qrcode" class="qrcode" src="" alt="QR Code PIX">
+
+<p>Chave PIX:</p>
+<div class="pix" id="chavePix">203.846.747-12</div>
+
+<button onclick="copiarPix()">Copiar chave PIX</button>
+
+<div id="mensagem"></div>
+
+<p id="tempo">15:00</p>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const produto = params.get("produto") || "Produto";
+const preco = params.get("preco") || "0.00";
+
+document.getElementById("produto").textContent = produto;
+document.getElementById("valor").textContent = Number(preco).toFixed(2).replace(".", ",");
+
+const chavePix = "203.846.747-12";
+document.getElementById("chavePix").textContent = chavePix;
+
+const textoPix =
+"PIX | Chave: " + chavePix +
+" | Produto: " + produto +
+" | Valor: R$ " + Number(preco).toFixed(2);
+
+document.getElementById("qrcode").src =
+"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(textoPix);
+
+function copiarPix(){
+navigator.clipboard.writeText(chavePix).then(function(){
+document.getElementById("mensagem").innerHTML = "Chave PIX copiada com sucesso!";
+}).catch(function(){
+document.getElementById("mensagem").innerHTML = "Não foi possível copiar a chave.";
+});
+}
+
+let tempo = 900;
+
+function atualizarTempo(){
+let minutos = Math.floor(tempo / 60);
+let segundos = tempo % 60;
+
+segundos = segundos < 10 ? "0" + segundos : segundos;
+document.getElementById("tempo").innerHTML = minutos + ":" + segundos;
+
+tempo--;
+
+if(tempo < 0){
+document.getElementById("tempo").innerHTML = "Tempo expirado";
+}
+}
+
+atualizarTempo();
+setInterval(atualizarTempo, 1000);
+</script>
+
+</body>
+</html>

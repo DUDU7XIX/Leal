@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Completar Pedido</title>
+
+<style>
+body{
+font-family:Arial;
+background:#ffd6eb;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:20px;
+width:380px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+h1{
+color:#ff1493;
+}
+
+input{
+width:90%;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+.opcao{
+margin:10px;
+}
+
+button{
+background:#ff1493;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+margin-top:10px;
+}
+
+#entrega, #buscar{
+display:none;
+color:#ff1493;
+margin-top:10px;
+font-weight:bold;
+}
+
+.resumo{
+background:#fff0f7;
+padding:12px;
+border-radius:12px;
+margin-bottom:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Finalizar Pedido</h1>
+
+<div class="resumo">
+<p><b>Produto:</b> <span id="produtoPedido">---</span></p>
+<p><b>Valor:</b> R$ <span id="valorPedido">0,00</span></p>
+</div>
+
+<input type="email" id="email" placeholder="Seu Email">
+<input type="tel" id="telefone" placeholder="Seu telefone">
+
+<div class="opcao">
+<label>
+<input type="radio" name="tipo" onclick="mostrarEntrega()">
+Entrega
+</label>
+</div>
+
+<div class="opcao">
+<label>
+<input type="radio" name="tipo" onclick="mostrarBuscar()">
+Buscar
+</label>
+</div>
+
+<div id="entrega">
+Para entrega entre em contato:<br>
+(00) 0000-0000
+</div>
+
+<div id="buscar">
+Endereço para retirada:<br>
+Residencial Monaco 1<br>
+Minha Casa Minha Vida<br>
+Jardim Esperança<br>
+Cabo Frio RJ
+</div>
+
+<button onclick="finalizarPedido()">Finalizar Pedido</button>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const produto = params.get("produto") || "Produto";
+const preco = params.get("preco") || "0.00";
+
+document.getElementById("produtoPedido").textContent = produto;
+document.getElementById("valorPedido").textContent = Number(preco).toFixed(2).replace(".", ",");
+
+function mostrarEntrega(){
+document.getElementById("entrega").style.display="block";
+document.getElementById("buscar").style.display="none";
+}
+
+function mostrarBuscar(){
+document.getElementById("buscar").style.display="block";
+document.getElementById("entrega").style.display="none";
+}
+
+function finalizarPedido(){
+const email = document.getElementById("email").value;
+const telefone = document.getElementById("telefone").value;
+
+window.location.href =
+"pagamento.html?produto=" + encodeURIComponent(produto) +
+"&preco=" + encodeURIComponent(preco) +
+"&email=" + encodeURIComponent(email) +
+"&telefone=" + encodeURIComponent(telefone);
+}
+</script>
+
+</body>
+</html>
